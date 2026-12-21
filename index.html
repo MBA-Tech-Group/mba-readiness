@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MBA Readiness prototype</title>
+<meta name="claude:search" content="A clickable student prototype of an onboarding portal for new MBA students. People choose their background, follow a five-stage plan, complete tasks, practise referencing, plan their week, search study help and ask a question. Restrained navy and white professional look with a five-stage progress bar. Also called an orientation portal, onboarding checklist or interface design prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11161f);--card:light-dark(#fff,#1a212d);--ink:light-dark(#1a2230,#eef1f6);--soft:light-dark(#505a6b,#b6bfcd);--line:light-dark(#858e9d,#76829a);--blue:#14284b;--act:light-dark(#14284b,#b9cdf5);--onact:light-dark(#fff,#11161f);--sun:#c79a3f;--tint:light-dark(#f2f4f7,#222b3a);--ok:light-dark(#0b6136,#8fe3b4);--bad:light-dark(#a3201a,#ffb3ab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root.contrast{--bg:light-dark(#fff,#000);--card:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--soft:light-dark(#000,#fff);--line:light-dark(#000,#fff);--blue:#001a5c;--act:light-dark(#001a5c,#ffd84d);--tint:light-dark(#fff,#000)}
+:root.large{font-size:118%}:root.larger{font-size:137%}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "IBM Plex Sans",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance}h1{font-size:clamp(1.7rem,4vw,2.25rem);font-weight:600}h2{font-size:1.4rem}h3{font-size:1.1rem}h1:focus{outline:0}
+p{margin:.5rem 0;max-width:66ch}a{color:inherit}.soft{color:var(--soft)}
+button,.btn,input,select,textarea{font:inherit;color:inherit;min-height:44px;border-radius:4px}
+button,.btn{cursor:pointer;border:2px solid var(--act);background:var(--card);color:var(--act);font-weight:600;padding:.6rem 1.1rem;display:inline-flex;align-items:center;gap:.5rem;text-decoration:none}
+.main{background:var(--act);color:var(--onact)}
+input,select,textarea{border:2px solid var(--line);background:var(--card);padding:.55rem .8rem;width:100%;font-size:max(16px,1rem)}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px;box-shadow:0 0 0 3px var(--bg)}
+.wrap{max-width:1060px;margin:auto;padding-inline:max(16px,4vw)}
+.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#note{background:var(--tint);color:var(--ink);font-size:.875rem}#note .wrap{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;padding-block:.4rem}#note p{margin:0;flex:1 1 280px;max-width:none}
+#note select,#note button{width:auto;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:.3rem .6rem}
+#skip{position:absolute;left:-999px}#skip:focus{left:8px;top:8px;z-index:9;background:#fff;color:#000;padding:1rem}
+header{background:var(--blue);color:#fff}header .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#brand{font-weight:600;font-size:1.25rem;text-decoration:none;padding:.9rem 0}
+nav{display:flex}nav a{display:flex;align-items:center;gap:.45rem;padding:.9rem .8rem;min-height:44px;text-decoration:none;font-weight:600;border-bottom:5px solid transparent}nav a[aria-current]{border-color:var(--sun)}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header :focus-visible{outline-color:var(--sun);outline-offset:-4px;box-shadow:none}
+main{padding-bottom:5rem;min-height:70vh}
+@media(max-width:700px){nav{position:fixed;inset:auto 0 0;background:var(--blue);z-index:5;padding-bottom:env(safe-area-inset-bottom)}nav a{flex:1;flex-direction:column;gap:.1rem;font-size:13px;padding:.5rem .1rem;text-align:center;border:0;border-top:5px solid transparent}main{padding-bottom:8rem}}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#10182b;color:#fff;border:2px solid #fff;border-radius:4px;padding:.8rem 1.2rem;width:max-content;max-width:90vw;z-index:8}#toast:empty{display:none}
+</style>
+<a id="skip" href="#content">Skip to content</a>
+<div id="note"><div class="wrap"><p><b>TECH6024 student prototype.</b> Not an official CTS College or University of Bedfordshire site. Content is sample text.</p><label for="jump">Screen</label><select id="jump"></select><button id="restart">Restart</button></div></div>
+<header><div class="wrap"><a id="brand" href="#route">MBA Readiness</a><nav aria-label="Main" id="nav"></nav></div></header>
+<style>
+.hero{background:var(--blue);color:#fff;padding-block:2.2rem}.hero p{color:#d5ddec}
+.bar{list-style:none;margin:1.6rem 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem}.bar li{font-size:.9rem;color:#d5ddec;line-height:1.3}.bar i{display:block;height:6px;background:#53668c;margin-bottom:.6rem}.bar u{display:block;height:100%;background:var(--sun)}.bar .now{color:#fff;font-weight:600}
+@media(max-width:600px){.bar b{display:none}.bar li{text-align:center}}.bar b{font-weight:inherit}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:3rem;margin-top:2rem}@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr);gap:1.5rem}}aside section{border-top:2px solid var(--act);padding:.9rem 0 1.3rem}aside h2{font-size:1.05rem}
+.page{padding-top:1.8rem}.back{border:0;background:none;padding-inline:0;margin-bottom:.4rem}
+.choices{display:grid;gap:.75rem;margin:1.2rem 0;border:0;padding:0}.choices label{display:flex;gap:.8rem;align-items:flex-start;border:2px solid var(--line);border-radius:4px;padding:1rem;cursor:pointer;background:var(--card)}.choices label:has(:checked){border-color:var(--act);background:var(--tint);box-shadow:inset 0 0 0 1px var(--act)}
+.choices legend{font-size:1.25rem;font-weight:600;margin-bottom:.7rem;padding:0}input[type=radio]{width:22px;height:22px;min-height:0;flex:none;margin:.1rem 0 0;accent-color:var(--act)}
+.next{background:var(--tint);border:1px solid var(--line);border-radius:4px;padding:1.2rem 1.4rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-block:1.5rem}.next p{margin:.2rem 0}
+.list{list-style:none;margin:1rem 0;padding:0}.list a{display:grid;grid-template-columns:44px 1fr auto;gap:.9rem;align-items:center;padding:.9rem 0;text-decoration:none;border-bottom:1px solid var(--line)}.list a:hover b{text-decoration:underline}
+.num{width:34px;height:34px;border-radius:50%;border:2px solid var(--act);display:grid;place-items:center;font-weight:600;line-height:1}.done .num{background:var(--act);color:var(--onact)}
+.state{font-size:.9rem;font-weight:600;text-align:right}.list span.soft{display:block;font-size:.95rem}
+.steps li{margin:.6rem 0;padding-left:.3rem;max-width:64ch}
+.msg{border:2px solid;border-radius:4px;padding:1rem;margin-block:1rem}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg p{color:var(--ink);margin-bottom:0}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:.9rem 0;min-height:44px}details>div{padding:0 0 1rem 1rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:2rem}
+.hrs{display:grid;grid-template-columns:1fr 52px 74px 52px;gap:.4rem;align-items:center;margin:.6rem 0}.hrs input{text-align:center;padding:.3rem}.hrs button{justify-content:center;padding:0;font-size:1.4rem}
+.week{display:flex;height:52px;border:2px solid var(--ink);border-radius:4px;overflow:hidden;margin:1rem 0}.week i{display:block;border-right:2px solid var(--bg)}
+.key{list-style:none;padding:0}.key li{display:flex;gap:.6rem;align-items:center;margin:.3rem 0}.key i{width:20px;height:20px;border:1px solid var(--ink);flex:none}
+.big{font-size:3rem;font-weight:600;line-height:1}.field{margin:1rem 0}.field label{font-weight:600}.err{color:var(--bad);font-weight:600}
+</style>
+<main id="content"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+// t: title, m: minutes, w: why it matters, s: steps, go: special screen
+const STOPS=[
+{t:'Access',d:'Registration details and student accounts',k:[
+ {t:'Confirm your registration details',m:5,w:'A wrong name or email can stop you receiving class messages.',s:['Find your offer or registration letter.','Compare the spelling of your name, your programme and your start date.','If something is wrong, use Ask a question and choose "Registration".']},
+ {t:'Sign in to your student accounts',m:10,w:'You will need these before the first class, so test them early.',s:['Find the message with your student login.','Sign in to your student email first, then the learning site.','Turn on notifications so that you see announcements.']}]},
+{t:'Systems',d:'Unit materials, library and submission',k:[
+ {t:'Locate your unit materials',m:8,w:'Slides, readings and announcements for each unit sit in one place.',s:['Open the learning site and choose your first unit.','Find the unit guide and the week 1 folder.','Save the page as a bookmark on your phone or computer.']},
+ {t:'Search the online library',m:12,w:'Assignments at this level need sources beyond a general web search.',s:['Open the library search.','Search a topic from your own field, such as "supply chain risk".','Filter to journal articles and open one result.']},
+ {t:'Review the submission process',m:5,w:'Submission problems are easier to resolve before a deadline than on the night.',s:['Open the assessment area of a unit.','Find the due date, file type and submission button.','Check the time zone. A deadline of 23:59 UK time is 7:59 p.m. in Trinidad and Tobago in winter, and 6:59 p.m. during British Summer Time.']}]},
+{t:'Academic standards',d:'Critical analysis, referencing and integrity',k:[
+ {t:'Understand master\'s level expectations',m:6,w:'Markers look for your judgement, not only a description of what a book says.',s:['Describe: say what the idea is.','Compare: show where writers or cases differ.','Judge: say what it means for a real organisation, and why.']},
+ {t:'Apply referencing and integrity rules',m:8,go:'practice',w:'',s:[]}]},
+{t:'Workload',d:'Study time alongside work and family',k:[
+ {t:'Plan your weekly workload',m:7,go:'planner',w:'',s:[]}]},
+{t:'First class',d:'Final preparation for week 1',k:[
+ {t:'Prepare for your first class',m:5,w:'MBA classes rely on discussion. Preparation lets you contribute from the first session.',s:['Check the day, time and room or online link.','Read the week 1 introduction.','Identify one issue from your workplace that relates to the topic.']}]}];
+const BG={recent:['Recent graduate','Your study habits are current. Focus on what is expected at master\'s level.','Understand master\'s level expectations','task-3-1'],back:['Returning to study after a break','Allow extra time in stage 2. Library and submission systems may have changed since you last studied.','Search the online library','task-2-2'],work:['Entering through professional experience','Your experience is an asset in discussion. In assignments, it needs support from published sources.','Apply referencing and integrity rules','practice']};
+const Q=[
+{q:'In a report on your organisation, you paraphrase a model from a textbook. What is required?',a:['No citation, because the wording is my own','An in-text citation and a full entry in the reference list','An entry in the reference list only'],r:1,no:['The wording is yours, but the model is the author\'s. Paraphrased ideas still need a citation.','','The reader must also be able to see which idea came from that source.'],yes:'The in-text citation directs the reader to the full entry in your reference list.'},
+{q:'Which in-text citation follows the author-date style?',a:['(Research Methods for Business Students)','(page 45, Pearson)','(Saunders, Lewis and Thornhill, 2019)'],r:2,no:['This is the title. Author-date style uses surnames and year.','This gives the page and publisher. Author-date style uses surnames and year.',''],yes:'It gives the authors\' surnames and the year. Your unit guide has the exact style to follow.'},
+{q:'A colleague from a previous cohort offers you their graded report as a guide. What is the most appropriate response?',a:['Decline, and ask the lecturer for an approved example','Use its structure and rewrite the content','Use it without mentioning it'],r:0,no:['','Rewriting still bases your submission on another student\'s work.','Undisclosed use may be treated as academic misconduct.'],yes:'You get a reliable model of what is expected, without an integrity risk to either of you.'}];
+const GUIDES=[
+['Referencing','How do I reference a book?','Give the authors, year, title in italics, edition, place and publisher. Example: Saunders, M., Lewis, P. and Thornhill, A. (2019) <i>Research methods for business students</i>. 8th edn. Harlow: Pearson. Check your unit guide for the exact style.'],
+['Referencing','When do I not need a reference?','Your own observations, your own analysis and widely known facts do not usually need one. If you are unsure, add the reference.'],
+['Writing','How do I start an assignment?','Underline the instruction words, such as "evaluate" or "compare". Write one sentence that answers the question. Then list the three points that support it.'],
+['Writing','How do I sound more critical?','After each point, ask "so what?" and "who would disagree?". Add your answer, with a source.'],
+['Research','How do I tell if a source is good?','Check who wrote it, when, where it was published and what evidence it uses. Journal articles are normally reviewed by other experts first.'],
+['Presenting','How do I prepare a short presentation?','Choose one main message. Give it three supporting points and one example from a workplace you know. Practise aloud with a timer.'],
+['UK terms','What is a unit?','A unit is one subject within your programme. You may know it as a course or a module.'],
+['UK terms','What do formative and summative mean?','Formative work gives you feedback and practice. Summative work counts towards your final result.'],
+['UK terms','What does "mark" mean?','A mark is your score or grade for a piece of work. A marker is the lecturer who assesses it.'],
+['Time','What if I fall behind?','Tell your lecturer early, before the deadline. Then choose the next small task and finish that one first.']];
+const FAQ=[['How do I reset my password?','Use the "Forgot password" link on the learning site. If that does not work, send a question below and choose "Logins".'],['Where do I find my timetable?','Look under Class materials on the learning site. Stage 2 explains how.'],['Can I get more time for an assignment?','Ask before the deadline. Your unit guide explains how to apply and what evidence is needed.'],['Must I complete every stage before the first class?','No, but complete stages 1 and 2 first, as you need access to accounts and materials.']];
+const PL=[['work','Paid work',40,'#2c4a80'],['travel','Travel',10,'#c79a3f'],['home','Family and personal',35,'#7f9cc9'],['sleep','Sleep',52,'#7a7f8c']];
+const fresh=()=>({bg:'',done:{},q:0,plan:{work:40,travel:10,home:35,sleep:52,study:12},planned:0,size:'',contrast:0,one:0,draft:{topic:'',text:''},sent:0});
+let S=fresh();
+const load=d=>{if(d&&d.done)S={...fresh(),...d}};
+try{load(JSON.parse(localStorage.getItem('firststop')))}catch(e){}
+const save=()=>{try{localStorage.setItem('firststop',JSON.stringify(S))}catch(e){}};
+let pick=null,checked=false,topic='All',find='',tt;
+const id=(i,j)=>(i+1)+'-'+(j+1),href=(i,j)=>STOPS[i].k[j].go||'task-'+id(i,j),all=STOPS.flatMap((s,i)=>s.k.map((k,j)=>({...k,i,j,id:id(i,j)})));
+const n=()=>all.filter(k=>S.done[k.id]).length,nxt=()=>all.find(k=>!S.done[k.id]),full=i=>STOPS[i].k.every((k,j)=>S.done[id(i,j)]);
+const say=t=>{$('#toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',2500)};
+const go=h=>{if(location.hash==='#'+h)render(true);else location.hash=h};
+const finish=k=>{S.done[k]=1;save();const i=k[0]-1;if(full(i))go('arrived-'+(i+1));else{say('Saved as done.');go('stop-'+(i+1))}};
+const head=(t,back,bl)=>`<div class="wrap page">${back?`<a class="btn back" href="#${back}">← ${bl}</a>`:''}<h1 tabindex="-1">${t}</h1>`;
+const scene=()=>{const k=nxt(),c=k?k.i:-1;return `<ol class="bar" aria-label="Progress by stage">${STOPS.map((s,i)=>{const d=s.k.filter((x,j)=>S.done[id(i,j)]).length;return `<li class="${i===c?'now':''}" ${i===c?'aria-current="step"':''}><i><u style="width:${d/s.k.length*100}%"></u></i>${i+1}<b>. ${s.t}</b></li>`}).join('')}</ol>`};
+const V={
+welcome(){return `<div class="hero"><div class="wrap"><h1 tabindex="-1">Prepare for your MBA</h1><p>Five stages covering access, systems, academic standards and workload. Allow about ${all.reduce((a,k)=>a+k.m,0)} minutes. Your progress is saved.</p>${scene()}</div></div><div class="wrap"><form id="bgf"><fieldset class="choices"><legend>What is your background?</legend>${Object.entries(BG).map(([k,b])=>`<label><input type="radio" name="bg" id="bg-${k}" value="${k}" ${S.bg===k?'checked':''}><span>${b[0]}</span></label>`).join('')}</fieldset><p class="soft">Used only to recommend where to focus. All stages remain available to you.</p><div class="row"><button class="main">Begin</button><button type="button" data-do="skipbg">Skip</button></div></form></div>`},
+route(){const k=nxt(),c=n(),b=BG[S.bg],left=all.filter(x=>!S.done[x.id]).reduce((a,x)=>a+x.m,0);
+return `<div class="hero"><div class="wrap"><h1 tabindex="-1">${k?'My plan':'Preparation complete'}</h1><p>${c} of ${all.length} tasks done.${k?` About ${left} minutes left.`:' You can return to any stage.'}</p>${scene()}</div></div><div class="wrap">
+${k?`<section class="next"><div><p>${c?'Continue with':'Start here'}: stage ${k.i+1}</p><h2>${k.t}</h2><p class="soft">About ${k.m} minutes</p></div><a class="btn main" href="#${href(k.i,k.j)}">${c?'Continue':'Start'}</a></section>`:`<section class="next"><div><h2>All stages complete</h2><p>Study help stays open through your whole programme.</p></div><a class="btn main" href="#help">Open study help</a></section>`}
+<div class="cols"><div>${S.one&&k?`<p class="soft">One step at a time is on, so only your next task is shown. <a href="#display">Change this</a></p>`:`<h2>Stages</h2><p class="soft">Complete in any order.</p><ol class="list">${STOPS.map((s,i)=>{const d=s.k.filter((x,j)=>S.done[id(i,j)]).length;return `<li class="${full(i)?'done':''}"><a href="#stop-${i+1}"><span class="num" aria-hidden="true">${full(i)?'✓':i+1}</span><span><b>${s.t}</b><span class="soft">${s.d}</span></span><span class="state">${full(i)?'Done':d+' of '+s.k.length+' done'}</span></a></li>`}).join('')}</ol>`}</div><aside>${b&&k?`<section><h2>Recommended focus</h2><p>${b[1]}</p><a href="#${b[3]}">${b[2]}</a></section>`:''}<section><h2>Weekly study time</h2>${S.planned?`<p>${S.plan.study} hours planned. <a href="#planner">Change</a></p>`:`<p>Not yet planned. <a href="#planner">Plan your workload</a></p>`}</section><section><h2>Need assistance?</h2><p>Check common questions or <a href="#ask">contact support</a>.</p></section></aside></div></div>`},
+stop(a){const i=a-1,s=STOPS[i];return head(`Stage ${a}: ${s.t}`,'route','My plan')+`<p>${s.d}. About ${s.k.reduce((x,k)=>x+k.m,0)} minutes.</p><ul class="list">${s.k.map((k,j)=>{const d=S.done[id(i,j)];return `<li class="${d?'done':''}"><a href="#${href(i,j)}"><span class="num" aria-hidden="true">${d?'✓':''}</span><span><b>${k.t}</b><span class="soft">${k.m} minutes</span></span><span class="state">${d?'Done':'To do'}</span></a></li>`}).join('')}</ul><div class="row">${i<4?`<a class="btn" href="#stop-${i+2}">Next: ${STOPS[i+1].t}</a>`:''}</div></div>`},
+task(a,b){const k=STOPS[a-1].k[b-1],d=S.done[a+'-'+b];return head(k.t,'stop-'+a,`Stage ${a}: ${STOPS[a-1].t}`)+`<p>${k.w}</p><h2 style="margin-top:1.5rem">Steps</h2><ol class="steps">${k.s.map(x=>`<li>${x}</li>`).join('')}</ol><div class="row" style="margin-top:1.5rem">${d?`<p class="msg ok"><b>✓ You marked this as done.</b></p><button data-do="undo" data-id="${a}-${b}">Mark as not done</button>`:`<button class="main" data-do="finish" data-id="${a}-${b}">Mark as complete</button>`}<a class="btn" href="#ask">Get help</a></div></div>`},
+practice(){if(S.q>=Q.length)return head('Scenarios complete','stop-3','Stage 3: Academic standards')+`<p>You have completed all three scenarios. No grade is recorded.</p><div class="row"><button class="main" data-do="finish" data-id="3-2">Save and continue</button><button data-do="again">Repeat</button></div></div>`;
+const q=Q[S.q],ok=checked&&pick===q.r;return head('Apply referencing and integrity rules','stop-3','Stage 3: Academic standards')+`<p class="soft">Question ${S.q+1} of ${Q.length}. Not graded.</p><form id="qf"><fieldset class="choices"><legend>${q.q}</legend>${q.a.map((x,i)=>`<label><input type="radio" name="ans" id="ans-${i}" value="${i}" ${pick===i?'checked':''} ${ok?'disabled':''}><span>${x}</span></label>`).join('')}</fieldset><div id="fb" tabindex="-1">${checked?(pick===null?`<div class="msg bad"><b>Select an answer.</b></div>`:ok?`<div class="msg ok"><b>✓ Correct</b><p>${q.yes}</p></div>`:`<div class="msg bad"><b>✕ Incorrect. Review the feedback and select another answer.</b><p>${q.no[pick]}</p></div>`):''}</div>${ok?`<button type="button" class="main" data-do="nextq">${S.q<2?'Next question':'Finish'}</button>`:'<button class="main">Submit answer</button>'}</form></div>`},
+planner(){return head('Plan your weekly workload','stop-4','Stage 4: Workload')+`<p>Enter rough hours for a normal week. A week has 168 hours.</p><div class="two" style="margin-top:1rem"><div>${[...PL,['study','Study hours I am aiming for']].map(p=>`<div class="hrs"><label for="h-${p[0]}">${p[1]}</label><button data-do="hr" data-k="${p[0]}" data-v="-1" aria-label="One hour less: ${p[1]}">−</button><input id="h-${p[0]}" data-h="${p[0]}" type="number" inputmode="numeric" min="0" max="168" value="${S.plan[p[0]]}"><button data-do="hr" data-k="${p[0]}" data-v="1" aria-label="One hour more: ${p[1]}">+</button></div>`).join('')}</div><div id="planout"></div></div></div>`},
+arrived(a){const k=nxt();return `<div class="hero"><div class="wrap"><h1 tabindex="-1">Stage ${a} complete</h1><p>You finished "${STOPS[a-1].t}". ${n()} of ${all.length} tasks done.</p>${scene()}</div></div><div class="wrap"><section class="next"><div>${k?`<p>Next up: stage ${k.i+1}</p><h2>${k.t}</h2><p class="soft">About ${k.m} minutes</p>`:'<h2>All stages complete</h2><p>You have completed your preparation.</p>'}</div><a class="btn main" href="#${k?href(k.i,k.j):'route'}">${k?'Continue':'View plan'}</a></section><a class="btn" href="#route">${k?'Return to plan':'Back to my plan'}</a>${k?'<p class="soft">Your progress is saved on this device.</p>':''}</div>`},
+help(){return head('Study help')+`<p>Concise guidance on academic skills.</p><div class="field"><label for="find">Search study help</label><input id="find" type="search" value="${esc(find)}" placeholder="Try: reference"></div><div class="row" role="group" aria-label="Topic">${['All',...new Set(GUIDES.map(g=>g[0]))].map(t=>`<button data-do="topic" data-t="${t}" aria-pressed="${t===topic}" class="${t===topic?'main':''}">${t}</button>`).join('')}</div><div id="found" style="margin-top:1rem"></div></div>`},
+ask(){return head('Ask a question')+(S.sent?`<div class="msg ok"><b>✓ Your question is ready</b><p>In the finished portal this would go to the support team and show when to expect a reply. This is a prototype, so nothing was sent.</p></div><div class="row"><button data-do="newask">Ask another question</button><a class="btn main" href="#route">Back to my plan</a></div></div>`:`<div class="two" style="margin-top:1rem"><section><h2>Quick answers</h2>${FAQ.map(f=>`<details><summary>${f[0]}</summary><div>${f[1]}</div></details>`).join('')}</section><form id="askf" novalidate><h2>Contact support</h2><div class="field"><label for="topic">What is it about?</label><select id="topic" aria-describedby="e1"><option value="">Choose a topic</option>${['Registration','Logins','Class materials','Assignments','Something else'].map(t=>`<option ${S.draft.topic===t?'selected':''}>${t}</option>`).join('')}</select><div class="err" id="e1"></div></div><div class="field"><label for="text">Your question</label><textarea id="text" rows="5" aria-describedby="e2 tip">${esc(S.draft.text)}</textarea><div class="err" id="e2"></div><p class="soft" id="tip">Do not include passwords.</p></div><button class="main">Send question</button></form></div></div>`)},
+display(){const o=(k,v,t)=>`<label><input type="radio" name="size" id="size-${v||'n'}" value="${v}" ${S.size===v?'checked':''}><span>${t}</span></label>`,tg=(k,t,d)=>`<div class="next" style="background:none"><div><h3 id="l-${k}">${t}</h3><p class="soft">${d}</p></div><button role="switch" aria-checked="${!!S[k]}" aria-labelledby="l-${k}" data-do="toggle" data-k="${k}" class="${S[k]?'main':''}">${S[k]?'On':'Off'}</button></div>`;return head('Display')+`<p>Changes apply straight away and are kept on this device.</p><fieldset class="choices"><legend>Text size</legend>${o('size','','Standard')}${o('size','large','Large')}${o('size','larger','Largest')}</fieldset>${tg('contrast','Stronger contrast','Darker text and firmer outlines.')}${tg('one','One step at a time','My plan shows only the next task.')}</div>`}
+};
+const NAV=[['route','My plan','M5 20V4M5 5h12l-3 4 3 4H5'],['help','Study help','M4 5h7v15H4zM13 5h7v15h-7z'],['ask','Ask','M4 5h16v11H10l-5 4v-4H4z'],['display','Display','M4 18 9 6l5 12M6 14h6M15 18l3-7 3 7']];
+const SCR=[['welcome','1 Welcome'],['route','2 My plan'],['stop-3','3 Stage'],['task-2-2','4 Task'],['practice','5 Practice'],['planner','6 Week planner'],['arrived-1','7 Stage complete'],['help','8 Study help'],['ask','9 Ask'],['display','10 Display']];
+$('#jump').innerHTML=SCR.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
+const drawPlan=()=>{const p=S.plan,used=PL.reduce((a,x)=>a+p[x[0]],0),free=168-used,ok=free>=p.study,b=free-p.study;$('#planout').innerHTML=`<div class="big">${Math.max(free,0)} hours</div><p>left after everything except study</p><div class="week" aria-hidden="true">${PL.map(x=>`<i style="width:${p[x[0]]/Math.max(168,used)*100}%;background:${x[3]}"></i>`).join('')}</div><ul class="key">${PL.map(x=>`<li><i style="background:${x[3]}"></i>${x[1]}: ${p[x[0]]}</li>`).join('')}<li><i style="background:var(--card)"></i>Free: ${Math.max(free,0)}</li></ul><div class="msg ${ok?'ok':'bad'}" role="status"><b>${ok?'✓ Your study time fits':free<0?'✕ These hours add up to more than a week':'✕ Not enough time yet'}</b><p>${ok?`You keep ${b} hours in reserve.${b<7?' That is a narrow margin.':''}`:free<0?`Take ${-free} hours off one of the rows above.`:`You are ${-b} hours short. Lower your study goal, or see whether work, travel or home time can change.`}</p></div><button class="main" data-do="saveplan" ${ok?'':'disabled style="opacity:.55"'}>Save my plan</button>`};
+const drawHelp=()=>{const f=find.trim().toLowerCase(),r=GUIDES.filter(g=>(topic==='All'||g[0]===topic)&&g.join(' ').toLowerCase().includes(f));$('#found').innerHTML=`<p class="soft" role="status">${r.length} ${r.length===1?'answer':'answers'}</p>`+(r.map(g=>`<details><summary>${g[1]}</summary><div>${g[2]}</div></details>`).join('')||`<div class="next"><div><h2>No match found</h2><p>Try a shorter word, or ask us directly.</p></div><button data-do="clear">Clear search</button><a class="btn main" href="#ask">Ask a question</a></div>`)};
+const render=focus=>{let [v,a,b]=(location.hash.slice(1)||(S.started?'route':'welcome')).split('-');
+ if(v==='content')return;
+ if(!V[v]||(/stop|task|arrived/.test(v)&&!STOPS[a-1])||(v==='task'&&!STOPS[a-1].k[b-1])){v='route'}
+ const c=document.documentElement.classList;c.toggle('contrast',!!S.contrast);c.toggle('large',S.size==='large');c.toggle('larger',S.size==='larger');
+ $('#content').innerHTML=V[v](+a,+b);if(v==='planner')drawPlan();if(v==='help')drawHelp();
+ const act={stop:'route',task:'route',practice:'route',planner:'route',arrived:'route'}[v]||v;
+ $('#nav').innerHTML=NAV.map(x=>`<a href="#${x[0]}" ${x[0]===act?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x[2]}"/></svg>${x[1]}</a>`).join('');
+ $('#jump').value=SCR.find(s=>s[0].split('-')[0]===v)[0];
+ if(focus){scrollTo(0,0);$('#content h1')?.focus({preventScroll:true})}};
+const DO={skipbg(){S.bg='';S.started=1;go('route')},finish(d){if(d.id==='3-2')S.q=0;finish(d.id)},undo(d){delete S.done[d.id];render();say('Marked as not done.')},
+ nextq(){S.q++;pick=null;checked=false;render(true)},again(){S.q=0;pick=null;checked=false;render(true)},
+ hr(d){S.plan[d.k]=Math.min(168,Math.max(0,S.plan[d.k]+ +d.v));$('#h-'+d.k).value=S.plan[d.k];drawPlan()},saveplan(){S.planned=1;finish('4-1')},
+ topic(d){topic=d.t;render();$(`[data-t="${d.t}"]`).focus()},clear(){find='';topic='All';render();$('#find').focus()},
+ newask(){S.sent=0;render(true)},toggle(d){S[d.k]=S[d.k]?0:1;render();$(`[data-k="${d.k}"]`).focus()}};
+document.addEventListener('click',e=>{if(e.target.closest('#skip')){e.preventDefault();$('#content h1').focus();return}const b=e.target.closest('[data-do]');if(b){DO[b.dataset.do](b.dataset);save()}});
+let rt;$('#restart').onclick=e=>{const b=e.currentTarget;if(b.textContent==='Restart'){b.textContent='Clear progress?';clearTimeout(rt);rt=setTimeout(()=>b.textContent='Restart',5000);return}clearTimeout(rt);b.textContent='Restart';const s=S;S={...fresh(),size:s.size,contrast:s.contrast};pick=null;checked=false;find='';topic='All';save();go('welcome');say('Prototype restarted.')};
+$('#jump').onchange=e=>go(e.target.value);
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;
+ if(f==='bgf'){S.bg=$('[name=bg]:checked')?.value||'';S.started=1;save();go('route')}
+ if(f==='qf'){checked=true;render();$('#fb').focus()}
+ if(f==='askf'){const t=$('#topic'),x=$('#text');$('#e1').textContent=t.value?'':'Choose a topic so it reaches the right person.';$('#e2').textContent=x.value.trim()?'':'Write your question.';t.setAttribute('aria-invalid',!t.value);x.setAttribute('aria-invalid',!x.value.trim());if(!t.value)t.focus();else if(!x.value.trim())x.focus();else{S.sent=1;S.draft={topic:'',text:''};save();render(true)}}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.name==='bg')S.bg=t.value;
+ if(t.name==='ans'){pick=+t.value;if(checked){checked=false;$('#fb').innerHTML=''}}
+ if(t.name==='size'){S.size=t.value;render();$('#size-'+(t.value||'n')).focus()}
+ if(t.dataset.h){S.plan[t.dataset.h]=Math.min(168,Math.max(0,Math.round(+t.value)||0));drawPlan()}
+ if(t.id==='find'){find=t.value;drawHelp()}
+ if(t.id==='topic')S.draft.topic=t.value;if(t.id==='text')S.draft.text=t.value;save()});
+addEventListener('hashchange',()=>{pick=null;checked=false;render(true)});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(d=>{load(d);render()});else render();
+}
+</script>
+</body>
+</html>
